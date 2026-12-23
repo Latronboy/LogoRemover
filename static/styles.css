@@ -185,6 +185,18 @@ body {
   white-space: nowrap;
 }
 
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+.canvas-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .btn-lg {
   padding: 10px 20px;
   font-size: 13px;

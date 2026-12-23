@@ -81,6 +81,7 @@ const els = {
   previewBtn: document.getElementById("previewBtn"),
   clearAllImagesBtn: document.getElementById("clearAllImagesBtn"),
   processAllBtn: document.getElementById("processAllBtn"),
+  downloadSingleBtn: document.getElementById("downloadSingleBtn"),
   downloadZipBtn: document.getElementById("downloadZipBtn"),
   statusText: document.getElementById("statusText"),
   tabEdit: document.getElementById("tabEdit"),
@@ -217,6 +218,13 @@ function renderActive() {
   ctx.drawImage(item.imgEl, 0, 0);
 
   els.tabResult.disabled = !item.resultDataUrl;
+  if (item.resultDataUrl) {
+    els.downloadSingleBtn.href = item.resultDataUrl;
+    els.downloadSingleBtn.download = item.resultName || `clean_${item.name}`;
+    els.downloadSingleBtn.classList.remove("hidden");
+  } else {
+    els.downloadSingleBtn.classList.add("hidden");
+  }
   setViewMode(state.viewMode === "result" && item.resultDataUrl ? "result" : "edit");
   drawMaskOverlay();
   requestAnimationFrame(syncMaskCanvasOverlay);
@@ -241,6 +249,7 @@ function resetToEmptyState() {
   els.applyAllBtn.disabled = true;
   els.previewBtn.disabled = true;
   els.processAllBtn.disabled = true;
+  els.downloadSingleBtn.classList.add("hidden");
   els.downloadZipBtn.classList.add("hidden");
   els.tabResult.disabled = true;
   els.currentFileLabel.textContent = "";
@@ -385,6 +394,7 @@ els.maskCanvas.addEventListener("pointerup", (evt) => {
 
   item.resultDataUrl = null;
   els.tabResult.disabled = true;
+  els.downloadSingleBtn.classList.add("hidden");
   drawMaskOverlay();
   renderThumbs();
 });
@@ -405,6 +415,8 @@ els.undoBtn.onclick = () => {
   if (!item || !item.shapes.length) return;
   item.shapes.pop();
   item.resultDataUrl = null;
+  els.tabResult.disabled = true;
+  els.downloadSingleBtn.classList.add("hidden");
   drawMaskOverlay();
   renderThumbs();
 };
@@ -413,6 +425,8 @@ els.clearBtn.onclick = () => {
   if (!item) return;
   item.shapes = [];
   item.resultDataUrl = null;
+  els.tabResult.disabled = true;
+  els.downloadSingleBtn.classList.add("hidden");
   drawMaskOverlay();
   renderThumbs();
 };
@@ -486,6 +500,9 @@ els.previewBtn.onclick = async () => {
     item.resultDataUrl = data.dataUrl;
     item.resultName = data.name;
     els.tabResult.disabled = false;
+    els.downloadSingleBtn.href = item.resultDataUrl;
+    els.downloadSingleBtn.download = item.resultName;
+    els.downloadSingleBtn.classList.remove("hidden");
     setViewMode("result");
     renderThumbs();
     setStatus(`Preview ready for ${item.name} (${data.width}×${data.height}).`);

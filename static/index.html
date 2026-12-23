@@ -165,9 +165,15 @@
         <div id="editorWrap" class="editor-wrap hidden">
           <div class="canvas-toolbar">
             <span id="currentFileLabel" class="file-label"></span>
-            <div class="view-tabs">
-              <button id="tabEdit" class="tab-btn active">Edit Mask</button>
-              <button id="tabResult" class="tab-btn" disabled>Cleaned Preview</button>
+            <div class="canvas-toolbar-actions">
+              <div class="view-tabs">
+                <button id="tabEdit" class="tab-btn active">Edit Mask</button>
+                <button id="tabResult" class="tab-btn" disabled>Cleaned Preview</button>
+              </div>
+              <a id="downloadSingleBtn" class="btn btn-success btn-sm hidden" download>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                Download
+              </a>
             </div>
           </div>
           <div class="canvas-container">
