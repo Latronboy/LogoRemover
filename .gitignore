@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Large AI model weights (GitHub 100 MB limit — use scripts/download_model.py)
+models/*.onnx
+models/*.pt
+models/*.pth
+models/*.bin
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary / local outputs
+*.zip
+*.log
+tmp/
+output/
