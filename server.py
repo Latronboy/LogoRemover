@@ -23,7 +23,10 @@ from urllib.parse import urlparse
 import cv2
 import pymupdf as fitz  # PyMuPDF
 import numpy as np
-import onnxruntime as ort
+try:
+    import onnxruntime as ort
+except ImportError:
+    ort = None
 from PIL import Image, ImageOps
 from pypdf import PdfReader, PdfWriter
 
@@ -72,9 +75,14 @@ def decode_data_url_image(data_url: str) -> tuple[np.ndarray, np.ndarray | None,
         return bgr, None, orig_fmt
 
 
-def get_lama_session() -> ort.InferenceSession:
+def get_lama_session():
     """Thread-safe lazy loader for the shared LaMa ONNX model."""
     global _LAMA_SESSION
+    if ort is None:
+        raise RuntimeError(
+            "LaMa AI requires 'onnxruntime' (Python 3.10-3.14, recommended: 3.12). "
+            "Switch Method to Telea / Navier-Stokes, or run with Python 3.12."
+        )
     if _LAMA_SESSION is None:
         with _LAMA_LOCK:
             if _LAMA_SESSION is None:

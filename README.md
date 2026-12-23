@@ -35,14 +35,16 @@ A fast, **100% offline**, zero-quality-loss web app for **batch AI logo/watermar
 
 ### Windows (One-Click)
 Double-click `RUN_LOGO_REMOVER.bat`. It automatically:
-1. Checks Python 3.10+
-2. Installs missing packages from `requirements.txt`
+1. Picks a compatible Python version (**Python 3.10–3.14**, recommended: **Python 3.12** — note that `onnxruntime` does not yet provide wheels for Python 3.15)
+2. Installs missing packages (and gracefully falls back to OpenCV + Image/PDF tools if `onnxruntime` isn't available on your Python version)
 3. Downloads `models/lama_fp32.onnx` (~198 MB) if not already present
 4. Opens `http://127.0.0.1:8765` in your browser
 
 ### Manual Setup (Windows / macOS / Linux)
+> **Requirement:** Python **3.10–3.14** (recommended: **Python 3.12**). Python 3.15 is not yet supported by `onnxruntime`.
+
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/Latronboy/LogoRemover.git
 cd LogoRemover
 pip install -r requirements.txt
 python scripts/download_model.py
