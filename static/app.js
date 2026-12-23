@@ -579,6 +579,86 @@ window.addEventListener("resize", () => {
   if (state.viewMode === "edit" && state.activeIndex >= 0) syncMaskCanvasOverlay();
 });
 
+// ==================== CLIPBOARD PASTE (CTRL+V & BUTTON) ====================
+let pastedCounter = 1;
+
+function makePastedFile(blob) {
+  const mime = blob.type || "image/png";
+  const ext = mime.includes("jpeg") ? "jpg" : mime.includes("webp") ? "webp" : "png";
+  const name = `pasted_${pastedCounter++}.${ext}`;
+  return new File([blob], name, { type: mime });
+}
+
+function getActiveTabName() {
+  const active = document.querySelector(".nav-tab.active");
+  return active ? active.dataset.tab : "logo";
+}
+
+function routePastedFiles(files) {
+  if (!files.length) return;
+  const tab = getActiveTabName();
+  if (tab === "image") {
+    addImgToolFiles(files);
+  } else {
+    addFiles(files);
+  }
+}
+
+async function pasteFromClipboardButton() {
+  const tab = getActiveTabName();
+  const report = (msg) => {
+    if (tab === "image") imgEls.status.textContent = msg;
+    else setStatus(msg);
+  };
+
+  if (!navigator.clipboard || !navigator.clipboard.read) {
+    report("Press Ctrl+V to paste an image from your clipboard.");
+    return;
+  }
+  try {
+    const clipItems = await navigator.clipboard.read();
+    const files = [];
+    for (const clipItem of clipItems) {
+      const imgType = clipItem.types.find((t) => t.startsWith("image/"));
+      if (imgType) {
+        const blob = await clipItem.getType(imgType);
+        files.push(makePastedFile(blob));
+      }
+    }
+    if (!files.length) {
+      report("No image found in clipboard. Copy an image first, then press Paste or Ctrl+V.");
+      return;
+    }
+    routePastedFiles(files);
+  } catch (err) {
+    report("Clipboard permission blocked — press Ctrl+V anywhere on the page to paste.");
+  }
+}
+
+document.getElementById("pasteLogoBtn")?.addEventListener("click", pasteFromClipboardButton);
+document.getElementById("pasteImgToolBtn")?.addEventListener("click", pasteFromClipboardButton);
+
+window.addEventListener("paste", (e) => {
+  const tag = (document.activeElement?.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea") return;
+
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  const files = [];
+  for (const it of items) {
+    if (it.kind === "file" && it.type.startsWith("image/")) {
+      const f = it.getAsFile();
+      if (f) {
+        files.push(f.name && f.name !== "image.png" ? f : makePastedFile(f));
+      }
+    }
+  }
+  if (files.length > 0) {
+    e.preventDefault();
+    routePastedFiles(files);
+  }
+});
+
 // ==================== TAB 2: IMAGE TOOLS ====================
 const imgState = { items: [] };
 const imgEls = {

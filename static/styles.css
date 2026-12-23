@@ -484,6 +484,12 @@ body {
   gap: 12px;
 }
 
+.header-actions-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .tool-header-row h2 {
   font-size: 17px;
   font-weight: 700;

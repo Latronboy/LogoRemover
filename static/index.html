@@ -43,6 +43,10 @@
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         Add Images
       </label>
+      <button id="pasteLogoBtn" class="btn btn-secondary" type="button" title="Paste image from clipboard (Ctrl+V)">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+        Paste
+      </button>
       <input id="fileInput" type="file" accept="image/*" multiple hidden />
       <button id="clearAllImagesBtn" class="btn btn-danger" disabled>Clear All</button>
       <button id="autoGeminiRunBtn" class="btn btn-gemini" disabled>
@@ -303,10 +307,16 @@
           <h2>Batch Image Converter &amp; Editor</h2>
           <p class="muted-text">Convert formats, resize, compress, rotate, flip, or bundle multiple images into one PDF.</p>
         </div>
-        <label class="btn btn-secondary" for="imgToolInput">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          Add Images
-        </label>
+        <div class="header-actions-inline">
+          <button id="pasteImgToolBtn" class="btn btn-secondary" type="button" title="Paste image from clipboard (Ctrl+V)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            Paste
+          </button>
+          <label class="btn btn-secondary" for="imgToolInput">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add Images
+          </label>
+        </div>
         <input id="imgToolInput" type="file" accept="image/*" multiple hidden />
       </div>
 
