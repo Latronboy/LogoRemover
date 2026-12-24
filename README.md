@@ -8,11 +8,16 @@ A fast, **100% offline**, zero-quality-loss web app for **batch AI logo/watermar
 - **LaMa AI (ONNX Runtime)** — crop-based full-resolution inpainting that reconstructs textures cleanly (no 2.5 GB PyTorch install required).
 - **Zero quality loss outside the mask** — only masked pixels are replaced; every other pixel stays byte-for-byte identical at full original resolution.
 - **1-Click Auto-Remove Gemini** — automatically detects and masks the standard Gemini bottom-right sparkle watermark across dozens of images simultaneously.
-- **Box & Brush masking** — Undo, Clear, **Apply Mask to All Images**, **Clear All**, and per-image **`×` remove**.
+- **Box & Brush masking** — Undo, Clear, **Apply Mask to All Images**, **Clear All**, per-image **`×` remove**, **Clipboard `Paste` / `Ctrl+V`**, and single-image **`Download`**.
 - **Fallback engines** — OpenCV `Telea` and `Navier-Stokes`.
 - **Multi-threaded batch processing** with individual download or **Download All (.ZIP)**.
 
-### 2. Batch Image Tools (iLoveIMG-style)
+### 2. Lossless AI Background Remover
+- **IS-Net (`isnet-general-use.onnx`, 1024×1024)** — high-resolution segmentation for sharp edges on portraits, sarees, cars, and product photos.
+- **Pro Edge Refinement** — anti-halo foreground color decontamination, edge choke/expand (`-3` to `+3 px`), and smooth feathering.
+- **Output Options** — transparent **Lossless PNG**, **Lossless WEBP**, or **Solid Color BG** (with color picker + quick swatches), single-image **`Download`**, and batch **`.ZIP`**.
+
+### 3. Batch Image Tools (iLoveIMG-style)
 - **Format Converter:** `PNG`, `JPG`, `WEBP`, `BMP`, `TIFF`, `GIF`, `ICO`
 - **Resize:** By width/height or percentage (`%`) with optional aspect-ratio lock
 - **Compress:** Adjustable quality slider with before/after file size comparison

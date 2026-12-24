@@ -1,28 +1,48 @@
-"""Download the LaMa ONNX model (~198 MB) if it is not already present."""
+"""Download the required ONNX AI models if they are not already present."""
 
 from pathlib import Path
 import urllib.request
 
-MODEL_URL = "https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx"
-MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "lama_fp32.onnx"
+MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
+
+MODELS = [
+    {
+        "filename": "lama_fp32.onnx",
+        "label": "LaMa AI Inpainting (~198 MB)",
+        "url": "https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx",
+        "min_bytes": 100_000_000,
+    },
+    {
+        "filename": "isnet-general-use.onnx",
+        "label": "IS-Net General Background Remover (~170 MB)",
+        "url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx",
+        "min_bytes": 100_000_000,
+    },
+]
 
 
-def main() -> None:
-    if MODEL_PATH.is_file() and MODEL_PATH.stat().st_size > 100_000_000:
-        print(f"Model already exists at {MODEL_PATH} ({MODEL_PATH.stat().st_size / 1e6:.1f} MB)")
+def download_one(entry: dict) -> None:
+    dest = MODELS_DIR / entry["filename"]
+    if dest.is_file() and dest.stat().st_size >= entry["min_bytes"]:
+        print(f"[OK] {entry['filename']} already exists ({dest.stat().st_size / 1e6:.1f} MB)")
         return
 
-    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-    print(f"Downloading LaMa ONNX model (~198 MB) from Hugging Face...")
-    print(f"  -> {MODEL_PATH}")
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"Downloading {entry['label']}...")
+    print(f"  -> {dest}")
 
     def _progress(block_num: int, block_size: int, total_size: int) -> None:
         if total_size > 0:
             done = min(100.0, block_num * block_size * 100.0 / total_size)
             print(f"\rProgress: {done:5.1f}%", end="", flush=True)
 
-    urllib.request.urlretrieve(MODEL_URL, str(MODEL_PATH), reporthook=_progress)
-    print("\nDownload complete.")
+    urllib.request.urlretrieve(entry["url"], str(dest), reporthook=_progress)
+    print(f"\n[OK] Downloaded {entry['filename']}")
+
+
+def main() -> None:
+    for entry in MODELS:
+        download_one(entry)
 
 
 if __name__ == "__main__":

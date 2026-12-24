@@ -58,13 +58,18 @@ if errorlevel 1 (
     )
 )
 
-if not exist "models\lama_fp32.onnx" (
-    echo Downloading LaMa AI model ^(~198 MB, first run only^)...
-    %PY_CMD% scripts\download_model.py
-    if errorlevel 1 (
-        echo [WARNING] Could not download LaMa model. OpenCV fallback and Image/PDF tools will still work.
-    )
+if not exist "models\lama_fp32.onnx" goto :download_models
+if not exist "models\isnet-general-use.onnx" goto :download_models
+goto :start_server
+
+:download_models
+echo Downloading AI models ^(first run only: LaMa ~198 MB + IS-Net BG Remover ~170 MB^)...
+%PY_CMD% scripts\download_model.py
+if errorlevel 1 (
+    echo [WARNING] Could not download one or more AI models. OpenCV fallback and Image/PDF tools will still work.
 )
+
+:start_server
 
 echo.
 echo Starting server at http://127.0.0.1:8765 ...

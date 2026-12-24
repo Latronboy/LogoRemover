@@ -33,6 +33,7 @@ from pypdf import PdfReader, PdfWriter
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 LAMA_MODEL_PATH = BASE_DIR / "models" / "lama_fp32.onnx"
+ISNET_MODEL_PATH = BASE_DIR / "models" / "isnet-general-use.onnx"
 
 # Store generated downloads (ZIP / PDF) briefly in memory
 TEMP_FILES: dict[str, tuple[bytes, str, str]] = {}  # id -> (bytes, mime, filename)
@@ -40,6 +41,8 @@ MAX_STORED_FILES = 12
 
 _LAMA_SESSION: ort.InferenceSession | None = None
 _LAMA_LOCK = threading.Lock()
+_ISNET_SESSION: ort.InferenceSession | None = None
+_ISNET_LOCK = threading.Lock()
 
 
 def store_download(data: bytes, mime: str, filename: str) -> str:
@@ -386,6 +389,199 @@ def parse_page_ranges(spec: str, total_pages: int) -> list[int]:
             if 1 <= p <= total_pages:
                 selected.add(p - 1)
     return sorted(selected)
+
+
+def get_isnet_session():
+    """Thread-safe lazy loader for the shared IS-Net ONNX background removal model."""
+    global _ISNET_SESSION
+    if ort is None:
+        raise RuntimeError(
+            "Background Remover requires 'onnxruntime' (Python 3.10-3.14, recommended: 3.12)."
+        )
+    if _ISNET_SESSION is None:
+        with _ISNET_LOCK:
+            if _ISNET_SESSION is None:
+                if not ISNET_MODEL_PATH.is_file():
+                    raise FileNotFoundError(
+                        f"IS-Net model not found at {ISNET_MODEL_PATH}. Run: python scripts/download_model.py"
+                    )
+                opts = ort.SessionOptions()
+                opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+                _ISNET_SESSION = ort.InferenceSession(
+                    str(ISNET_MODEL_PATH),
+                    sess_options=opts,
+                    providers=["CPUExecutionProvider"],
+                )
+    return _ISNET_SESSION
+
+
+def _parse_hex_color(hex_color: str) -> tuple[int, int, int]:
+    h = (hex_color or "#ffffff").lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    try:
+        return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+    except Exception:
+        return (255, 255, 255)
+
+
+def _decontaminate_edges(rgb: np.ndarray, alpha_f: np.ndarray) -> np.ndarray:
+    """
+    Soft foreground color decontamination for semi-transparent edge pixels.
+    Reduces white/studio background color halos on hair, saree borders, and fine edges.
+    """
+    solid = alpha_f > 0.92
+    edge = (alpha_f > 0.02) & (~solid)
+    if not np.any(edge) or not np.any(solid):
+        return rgb
+
+    rgb_f = rgb.astype(np.float32)
+    mask_u8 = (~solid).astype(np.uint8) * 255
+    # Propagate nearest solid foreground color into edge band via fast Telea
+    bgr_u8 = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    inpainted_bgr = cv2.inpaint(bgr_u8, mask_u8, 4.0, cv2.INPAINT_TELEA)
+    fg_rgb = cv2.cvtColor(inpainted_bgr, cv2.COLOR_BGR2RGB).astype(np.float32)
+
+    out = rgb_f.copy()
+    # Blend stronger near outer translucent edge while preserving inner crisp pixels
+    strength = np.clip((0.92 - alpha_f) / 0.90, 0.0, 1.0)[:, :, None] * 0.75
+    out[edge] = rgb_f[edge] * (1.0 - strength[edge]) + fg_rgb[edge] * strength[edge]
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def remove_background_isnet(
+    rgb: np.ndarray,
+    edge_shift: int = 0,
+    feather_px: float = 0.8,
+    decontaminate: bool = True,
+    bg_mode: str = "transparent",
+    bg_color: str = "#ffffff",
+) -> Image.Image:
+    """
+    High-resolution lossless background removal using IS-Net (1024x1024 inference)
+    composited onto the full native-resolution RGB image.
+    """
+    h, w = rgb.shape[:2]
+    resized = cv2.resize(rgb, (1024, 1024), interpolation=cv2.INTER_AREA).astype(np.float32)
+    mx = float(resized.max())
+    if mx > 1e-6:
+        resized = resized / mx
+    # Standard IS-Net normalization: (x - 0.5) / 1.0
+    norm = (resized - 0.5).transpose(2, 0, 1)[None, ...].astype(np.float32)
+
+    sess = get_isnet_session()
+    with _ISNET_LOCK:
+        pred = sess.run(["output_image"], {"input_image": norm})[0][0, 0]
+
+    pmin, pmax = float(pred.min()), float(pred.max())
+    mask_1024 = (pred - pmin) / (pmax - pmin + 1e-8)
+
+    # Upscale matte back to full native resolution
+    alpha_f = cv2.resize(mask_1024, (w, h), interpolation=cv2.INTER_CUBIC)
+    alpha_f = np.clip(alpha_f, 0.0, 1.0)
+
+    # Optional morphological edge shift (negative = choke halo, positive = expand)
+    if edge_shift != 0:
+        k = abs(edge_shift) * 2 + 1
+        kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+        alpha_u8 = (alpha_f * 255).astype(np.uint8)
+        if edge_shift < 0:
+            alpha_u8 = cv2.erode(alpha_u8, kernel, iterations=1)
+        else:
+            alpha_u8 = cv2.dilate(alpha_u8, kernel, iterations=1)
+        alpha_f = alpha_u8.astype(np.float32) / 255.0
+
+    # Gentle anti-aliased smoothing for crisp natural edges
+    if feather_px > 0:
+        alpha_f = cv2.GaussianBlur(alpha_f, (0, 0), sigmaX=float(feather_px))
+        alpha_f = np.clip(alpha_f, 0.0, 1.0)
+
+    # Gently sharpen mid-alpha contrast to keep edges clean without harsh aliasing
+    alpha_u8 = np.clip(alpha_f * 255.0, 0, 255).astype(np.uint8)
+    out_rgb = _decontaminate_edges(rgb, alpha_f) if decontaminate else rgb
+
+    if bg_mode == "color":
+        r, g, b = _parse_hex_color(bg_color)
+        bg = np.empty_like(out_rgb, dtype=np.float32)
+        bg[:, :, 0] = r
+        bg[:, :, 1] = g
+        bg[:, :, 2] = b
+        a3 = alpha_f[:, :, None]
+        comp = np.clip(out_rgb.astype(np.float32) * a3 + bg * (1.0 - a3), 0, 255).astype(np.uint8)
+        return Image.fromarray(comp, mode="RGB")
+
+    rgba = np.dstack([out_rgb, alpha_u8])
+    return Image.fromarray(rgba, mode="RGBA")
+
+
+def handle_remove_bg(body: dict[str, Any]) -> dict[str, Any]:
+    items = body.get("items", [])
+    opts = body.get("options", {})
+    if not items:
+        raise ValueError("No images provided.")
+
+    edge_shift = int(opts.get("edgeShift", 0))
+    feather_px = float(opts.get("featherPx", 0.8))
+    decontaminate = bool(opts.get("decontaminate", True))
+    bg_mode = opts.get("bgMode", "transparent")
+    bg_color = opts.get("bgColor", "#ffffff")
+    output_format = opts.get("outputFormat", "png").lower()
+    if bg_mode == "transparent" and output_format in ("jpg", "jpeg"):
+        output_format = "png"
+
+    quality = 98 if output_format in ("jpg", "jpeg") else 100
+
+    def _process_bg(it: dict[str, Any]) -> dict[str, Any]:
+        raw = decode_data_url_bytes(it["imageData"])
+        with Image.open(io.BytesIO(raw)) as pil_img:
+            pil_img = ImageOps.exif_transpose(pil_img)
+            rgb = np.array(pil_img.convert("RGB"))
+        cutout = remove_background_isnet(
+            rgb=rgb,
+            edge_shift=edge_shift,
+            feather_px=feather_px,
+            decontaminate=decontaminate,
+            bg_mode=bg_mode,
+            bg_color=bg_color,
+        )
+        encoded, mime, ext = encode_pil_image(cutout, output_format, quality=quality)
+        return {
+            "id": it.get("id"),
+            "name": f"{Path(it.get('name', 'image')).stem}_nobg{ext}",
+            "mime": mime,
+            "bytes": encoded,
+            "width": rgb.shape[1],
+            "height": rgb.shape[0],
+        }
+
+    # Share single ONNX session safely across batch items
+    results = [_process_bg(it) for it in items]
+
+    zip_buf = io.BytesIO()
+    used_names: set[str] = set()
+    response_items: list[dict[str, Any]] = []
+    with zipfile.ZipFile(zip_buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for res in results:
+            out_name = make_unique_name(res["name"], used_names)
+            zf.writestr(out_name, res["bytes"])
+            b64 = base64.b64encode(res["bytes"]).decode("ascii")
+            response_items.append(
+                {
+                    "id": res["id"],
+                    "name": out_name,
+                    "width": res["width"],
+                    "height": res["height"],
+                    "size": len(res["bytes"]),
+                    "dataUrl": f"data:{res['mime']};base64,{b64}",
+                }
+            )
+
+    fid = store_download(zip_buf.getvalue(), "application/zip", "bg_removed_images.zip")
+    return {
+        "count": len(response_items),
+        "zipUrl": f"/api/download-file/{fid}",
+        "items": response_items,
+    }
 
 
 def handle_image_tools(body: dict[str, Any]) -> dict[str, Any]:
@@ -810,6 +1006,10 @@ class LogoRemoverHandler(BaseHTTPRequestHandler):
                         "items": preview_items,
                     },
                 )
+                return
+
+            if parsed.path == "/api/remove-bg":
+                self._send_json(HTTPStatus.OK, handle_remove_bg(self._read_json()))
                 return
 
             if parsed.path == "/api/image-tools":

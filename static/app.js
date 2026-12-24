@@ -33,6 +33,7 @@ navTabs.forEach((btn) => {
     const target = btn.dataset.tab;
     navTabs.forEach((b) => b.classList.toggle("active", b === btn));
     document.getElementById("tab-logo").classList.toggle("hidden", target !== "logo");
+    document.getElementById("tab-bg").classList.toggle("hidden", target !== "bg");
     document.getElementById("tab-image").classList.toggle("hidden", target !== "image");
     document.getElementById("tab-pdf").classList.toggle("hidden", target !== "pdf");
     logoTopActions.classList.toggle("hidden", target !== "logo");
@@ -599,6 +600,8 @@ function routePastedFiles(files) {
   const tab = getActiveTabName();
   if (tab === "image") {
     addImgToolFiles(files);
+  } else if (tab === "bg") {
+    addBgFiles(files);
   } else {
     addFiles(files);
   }
@@ -608,6 +611,7 @@ async function pasteFromClipboardButton() {
   const tab = getActiveTabName();
   const report = (msg) => {
     if (tab === "image") imgEls.status.textContent = msg;
+    else if (tab === "bg") bgEls.status.textContent = msg;
     else setStatus(msg);
   };
 
@@ -636,6 +640,7 @@ async function pasteFromClipboardButton() {
 }
 
 document.getElementById("pasteLogoBtn")?.addEventListener("click", pasteFromClipboardButton);
+document.getElementById("pasteBgBtn")?.addEventListener("click", pasteFromClipboardButton);
 document.getElementById("pasteImgToolBtn")?.addEventListener("click", pasteFromClipboardButton);
 
 window.addEventListener("paste", (e) => {
@@ -659,7 +664,229 @@ window.addEventListener("paste", (e) => {
   }
 });
 
-// ==================== TAB 2: IMAGE TOOLS ====================
+// ==================== TAB 2: LOSSLESS AI BG REMOVER ====================
+const bgState = { items: [], activeIndex: -1, viewMode: "orig" };
+const bgEls = {
+  input: document.getElementById("bgInput"),
+  dropZone: document.getElementById("bgDropZone"),
+  empty: document.getElementById("bgEmpty"),
+  editorWrap: document.getElementById("bgEditorWrap"),
+  fileLabel: document.getElementById("bgFileLabel"),
+  previewImg: document.getElementById("bgPreviewImg"),
+  thumbStrip: document.getElementById("bgThumbStrip"),
+  tabOrig: document.getElementById("bgTabOrig"),
+  tabResult: document.getElementById("bgTabResult"),
+  dlSingle: document.getElementById("bgDownloadSingleBtn"),
+  dlZip: document.getElementById("bgDownloadZipBtn"),
+  runBtn: document.getElementById("bgRunBtn"),
+  clearBtn: document.getElementById("bgClearBtn"),
+  mode: document.getElementById("bgMode"),
+  colorGroup: document.getElementById("bgColorGroup"),
+  colorInput: document.getElementById("bgColorInput"),
+  format: document.getElementById("bgOutputFormat"),
+  edgeShift: document.getElementById("bgEdgeShift"),
+  edgeShiftVal: document.getElementById("bgEdgeShiftVal"),
+  feather: document.getElementById("bgFeather"),
+  featherVal: document.getElementById("bgFeatherVal"),
+  decontaminate: document.getElementById("bgDecontaminate"),
+  status: document.getElementById("bgStatusText"),
+};
+
+bgEls.edgeShift.oninput = () => (bgEls.edgeShiftVal.textContent = bgEls.edgeShift.value);
+bgEls.feather.oninput = () => (bgEls.featherVal.textContent = bgEls.feather.value);
+bgEls.mode.onchange = () => {
+  const isColor = bgEls.mode.value === "color";
+  bgEls.colorGroup.classList.toggle("hidden", !isColor);
+};
+document.querySelectorAll(".swatch").forEach((sw) => {
+  sw.onclick = () => (bgEls.colorInput.value = sw.dataset.color);
+});
+
+function setBgView(mode) {
+  bgState.viewMode = mode;
+  const item = bgState.items[bgState.activeIndex];
+  if (!item) return;
+  const showRes = mode === "result" && item.resultDataUrl;
+  bgEls.tabOrig.classList.toggle("active", !showRes);
+  bgEls.tabResult.classList.toggle("active", showRes);
+  bgEls.previewImg.src = showRes ? item.resultDataUrl : item.imageData;
+}
+
+bgEls.tabOrig.onclick = () => setBgView("orig");
+bgEls.tabResult.onclick = () => setBgView("result");
+
+function renderBgActive() {
+  const item = bgState.items[bgState.activeIndex];
+  if (!item) return;
+  bgEls.fileLabel.textContent = `${item.name} (${item.width} × ${item.height})`;
+  bgEls.tabResult.disabled = !item.resultDataUrl;
+  if (item.resultDataUrl) {
+    bgEls.dlSingle.href = item.resultDataUrl;
+    bgEls.dlSingle.download = item.resultName || `nobg_${item.name}`;
+    bgEls.dlSingle.classList.remove("hidden");
+  } else {
+    bgEls.dlSingle.classList.add("hidden");
+  }
+  setBgView(bgState.viewMode === "result" && item.resultDataUrl ? "result" : "orig");
+}
+
+function resetBgState() {
+  bgState.items = [];
+  bgState.activeIndex = -1;
+  bgState.viewMode = "orig";
+  bgEls.input.value = "";
+  bgEls.empty.classList.remove("hidden");
+  bgEls.editorWrap.classList.add("hidden");
+  bgEls.thumbStrip.classList.add("hidden");
+  bgEls.thumbStrip.innerHTML = "";
+  bgEls.runBtn.disabled = true;
+  bgEls.clearBtn.disabled = true;
+  bgEls.dlSingle.classList.add("hidden");
+  bgEls.dlZip.classList.add("hidden");
+  bgEls.status.textContent = "Cleared all images. Drop images or paste (Ctrl+V).";
+}
+
+function renderBgThumbs() {
+  bgEls.thumbStrip.innerHTML = "";
+  bgState.items.forEach((it, idx) => {
+    const card = document.createElement("div");
+    card.className = `thumb-card${idx === bgState.activeIndex ? " active" : ""}`;
+    card.onclick = () => {
+      bgState.activeIndex = idx;
+      bgState.viewMode = it.resultDataUrl ? "result" : "orig";
+      renderBgActive();
+      renderBgThumbs();
+    };
+
+    const rm = document.createElement("button");
+    rm.className = "thumb-remove";
+    rm.textContent = "×";
+    rm.onclick = (e) => {
+      e.stopPropagation();
+      bgState.items.splice(idx, 1);
+      bgEls.dlZip.classList.add("hidden");
+      if (!bgState.items.length) return resetBgState();
+      if (bgState.activeIndex >= bgState.items.length) bgState.activeIndex = bgState.items.length - 1;
+      else if (idx < bgState.activeIndex) bgState.activeIndex -= 1;
+      renderBgActive();
+      renderBgThumbs();
+    };
+    card.appendChild(rm);
+
+    const img = document.createElement("img");
+    img.src = it.resultDataUrl || it.imageData;
+    card.appendChild(img);
+
+    const nm = document.createElement("div");
+    nm.className = "thumb-name";
+    nm.textContent = it.name;
+    card.appendChild(nm);
+
+    if (it.resultDataUrl) {
+      const badge = document.createElement("span");
+      badge.className = "thumb-badge done";
+      badge.textContent = "No BG";
+      card.appendChild(badge);
+
+      const dl = document.createElement("a");
+      dl.className = "thumb-dl";
+      dl.href = it.resultDataUrl;
+      dl.download = it.resultName;
+      dl.textContent = "Save";
+      dl.onclick = (e) => e.stopPropagation();
+      card.appendChild(dl);
+    }
+    bgEls.thumbStrip.appendChild(card);
+  });
+}
+
+async function addBgFiles(fileList) {
+  const files = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
+  if (!files.length) return;
+  for (const file of files) {
+    const dataUrl = await readFileAsDataUrl(file);
+    const imgEl = await loadImage(dataUrl);
+    bgState.items.push({
+      id: crypto.randomUUID(),
+      name: file.name,
+      width: imgEl.naturalWidth,
+      height: imgEl.naturalHeight,
+      imageData: dataUrl,
+      resultDataUrl: null,
+      resultName: null,
+    });
+  }
+  if (bgState.activeIndex === -1) bgState.activeIndex = 0;
+  bgEls.empty.classList.add("hidden");
+  bgEls.editorWrap.classList.remove("hidden");
+  bgEls.thumbStrip.classList.remove("hidden");
+  bgEls.runBtn.disabled = false;
+  bgEls.clearBtn.disabled = false;
+  bgEls.dlZip.classList.add("hidden");
+  renderBgActive();
+  renderBgThumbs();
+  bgEls.status.textContent = `Loaded ${bgState.items.length} image(s). Click 'Remove Background (All)'.`;
+}
+
+bgEls.input.onchange = (e) => addBgFiles(e.target.files);
+bgEls.dropZone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  bgEls.dropZone.classList.add("dragover");
+});
+bgEls.dropZone.addEventListener("dragleave", () => bgEls.dropZone.classList.remove("dragover"));
+bgEls.dropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  bgEls.dropZone.classList.remove("dragover");
+  addBgFiles(e.dataTransfer.files);
+});
+bgEls.clearBtn.onclick = () => bgState.items.length && resetBgState();
+
+bgEls.runBtn.onclick = async () => {
+  if (!bgState.items.length) return;
+  bgEls.runBtn.disabled = true;
+  bgEls.dlZip.classList.add("hidden");
+  bgEls.status.textContent = `Removing backgrounds from ${bgState.items.length} image(s) with IS-Net AI...`;
+  try {
+    const resp = await fetch("/api/remove-bg", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: bgState.items.map((it) => ({ id: it.id, name: it.name, imageData: it.imageData })),
+        options: {
+          bgMode: bgEls.mode.value,
+          bgColor: bgEls.colorInput.value,
+          outputFormat: bgEls.format.value,
+          edgeShift: Number(bgEls.edgeShift.value),
+          featherPx: Number(bgEls.feather.value),
+          decontaminate: bgEls.decontaminate.checked,
+        },
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "Background removal failed");
+
+    const byId = new Map(data.items.map((r) => [r.id, r]));
+    bgState.items.forEach((it) => {
+      const r = byId.get(it.id);
+      if (r) {
+        it.resultDataUrl = r.dataUrl;
+        it.resultName = r.name;
+      }
+    });
+    bgState.viewMode = "result";
+    bgEls.dlZip.href = data.zipUrl;
+    bgEls.dlZip.classList.remove("hidden");
+    renderBgActive();
+    renderBgThumbs();
+    bgEls.status.textContent = `Done! Removed background from ${data.count} image(s) losslessly.`;
+  } catch (err) {
+    bgEls.status.textContent = `Error: ${err.message}`;
+  } finally {
+    bgEls.runBtn.disabled = false;
+  }
+};
+
+// ==================== TAB 3: IMAGE TOOLS ====================
 const imgState = { items: [] };
 const imgEls = {
   input: document.getElementById("imgToolInput"),
