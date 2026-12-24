@@ -607,42 +607,6 @@ function routePastedFiles(files) {
   }
 }
 
-async function pasteFromClipboardButton() {
-  const tab = getActiveTabName();
-  const report = (msg) => {
-    if (tab === "image") imgEls.status.textContent = msg;
-    else if (tab === "bg") bgEls.status.textContent = msg;
-    else setStatus(msg);
-  };
-
-  if (!navigator.clipboard || !navigator.clipboard.read) {
-    report("Press Ctrl+V to paste an image from your clipboard.");
-    return;
-  }
-  try {
-    const clipItems = await navigator.clipboard.read();
-    const files = [];
-    for (const clipItem of clipItems) {
-      const imgType = clipItem.types.find((t) => t.startsWith("image/"));
-      if (imgType) {
-        const blob = await clipItem.getType(imgType);
-        files.push(makePastedFile(blob));
-      }
-    }
-    if (!files.length) {
-      report("No image found in clipboard. Copy an image first, then press Paste or Ctrl+V.");
-      return;
-    }
-    routePastedFiles(files);
-  } catch (err) {
-    report("Clipboard permission blocked — press Ctrl+V anywhere on the page to paste.");
-  }
-}
-
-document.getElementById("pasteLogoBtn")?.addEventListener("click", pasteFromClipboardButton);
-document.getElementById("pasteBgBtn")?.addEventListener("click", pasteFromClipboardButton);
-document.getElementById("pasteImgToolBtn")?.addEventListener("click", pasteFromClipboardButton);
-
 window.addEventListener("paste", (e) => {
   const tag = (document.activeElement?.tagName || "").toLowerCase();
   if (tag === "input" || tag === "textarea") return;
