@@ -3,24 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LogoRemover Studio</title>
+  <title>LogoRemover — Studio</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3l1.8 5.6L19.5 11l-5.7 2.4L12 19l-1.8-5.6L4.5 11l5.7-2.4L12 3z"/>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+          <path d="M12 2.5l2.1 6.4L20.5 11l-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1L12 2.5z" fill="currentColor"/>
         </svg>
       </div>
-      <span class="brand-name">LogoRemover</span>
-      <span class="brand-badge">Local</span>
+      <div class="brand-meta">
+        <span class="brand-name">LogoRemover</span>
+        <span class="brand-sub">Studio</span>
+      </div>
+      <span class="status-chip"><span class="pulse-dot"></span>On-device AI</span>
     </div>
 
-    <nav class="nav-tabs" aria-label="Workspace">
+    <nav class="nav-tabs" aria-label="Tools">
       <button class="nav-tab active" data-tab="logo">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 5L19 10l-5.4 2L12 17l-1.6-5L5 10l5.4-2L12 3z"/></svg>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 5.2L19 10l-5.3 1.8L12 17l-1.7-5.2L5 10l5.3-1.8L12 3z"/></svg>
         <span>Remover</span>
       </button>
       <button class="nav-tab" data-tab="bg">
@@ -38,102 +43,149 @@
     </nav>
 
     <div id="logoTopActions" class="top-actions">
-      <label class="btn btn-ghost" for="fileInput">+ Add</label>
+      <label class="btn btn-quiet" for="fileInput">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add
+      </label>
       <input id="fileInput" type="file" accept="image/*" multiple hidden />
-      <button id="clearAllImagesBtn" class="btn btn-ghost danger-text" disabled>Clear</button>
-      <button id="autoGeminiRunBtn" class="btn btn-accent" disabled>Auto Gemini</button>
-      <button id="processAllBtn" class="btn btn-solid" disabled>Clean All</button>
-      <a id="downloadZipBtn" class="btn btn-emerald hidden" download="cleaned_images.zip">Download ZIP</a>
+      <button id="clearAllImagesBtn" class="btn btn-quiet danger-hover" disabled>Clear</button>
+      <div class="toolbar-divider"></div>
+      <button id="autoGeminiRunBtn" class="btn btn-indigo" disabled>
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        Auto Gemini
+      </button>
+      <button id="processAllBtn" class="btn btn-white" disabled>Clean All</button>
+      <a id="downloadZipBtn" class="btn btn-emerald hidden" download="cleaned_images.zip">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        ZIP
+      </a>
     </div>
   </header>
 
   <!-- ==================== TAB 1: REMOVER ==================== -->
-  <main id="tab-logo" class="workspace">
-    <aside class="sidebar">
-      <section class="section">
-        <div class="section-label">Selection</div>
-        <button id="autoGeminiMaskBtn" class="btn btn-subtle full-width" disabled>
-          Auto-mask Gemini corner
-        </button>
-        <div class="segmented-4">
-          <button id="toolRect" class="seg-btn active" title="Rectangle box">Box</button>
-          <button id="toolBrush" class="seg-btn" title="Freehand brush">Brush</button>
-          <button id="undoBtn" class="seg-btn" title="Undo">Undo</button>
-          <button id="clearBtn" class="seg-btn danger-text" title="Clear mask">Reset</button>
-        </div>
-        <label class="field">
-          <div class="field-meta"><span>Brush size</span><strong id="brushSizeVal">24 px</strong></div>
-          <input id="brushSize" type="range" min="4" max="90" value="24" />
-        </label>
-        <button id="applyAllBtn" class="btn btn-ghost bordered full-width" disabled>
-          Apply mask to all
-        </button>
-      </section>
+  <main id="tab-logo" class="studio">
+    <aside class="inspector">
+      <div class="inspector-scroll">
+        <section class="group">
+          <div class="group-title">Mask Tools</div>
+          <button id="autoGeminiMaskBtn" class="btn btn-glass-accent full-width" disabled>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 5.2L19 10l-5.3 1.8L12 17l-1.7-5.2L5 10l5.3-1.8L12 3z"/></svg>
+            Auto-mask Gemini corner
+          </button>
 
-      <section class="section">
-        <div class="section-label">Engine</div>
-        <label class="field">
-          <span>Model</span>
-          <select id="methodSelect">
-            <option value="lama" selected>LaMa AI · Best quality</option>
-            <option value="telea">Telea · Fast OpenCV</option>
-            <option value="ns">Navier-Stokes · Edges</option>
-          </select>
-        </label>
-        <label class="field">
-          <div class="field-meta"><span>OpenCV radius</span><strong id="radiusVal">5 px</strong></div>
-          <input id="radiusInput" type="range" min="1" max="15" value="5" />
-        </label>
-        <label class="field">
-          <div class="field-meta"><span>Edge expand</span><strong id="expandVal">2 px</strong></div>
-          <input id="expandInput" type="range" min="0" max="6" value="2" />
-        </label>
-        <label class="field">
-          <span>Export format</span>
-          <select id="outputFormat">
-            <option value="lossless_png" selected>PNG · Lossless</option>
-            <option value="original">Original · Max quality</option>
-            <option value="jpg">JPG · 98%</option>
-            <option value="webp">WEBP · Lossless</option>
-            <option value="tiff">TIFF · Lossless</option>
-            <option value="bmp">BMP · Uncompressed</option>
-          </select>
-        </label>
-        <button id="previewBtn" class="btn btn-ghost bordered full-width" disabled>
-          Preview current
-        </button>
-      </section>
+          <div class="tool-grid">
+            <button id="toolRect" class="tool-tile active" title="Rectangle box">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="5" width="16" height="14" rx="2" stroke-dasharray="3 2"/></svg>
+              <span>Box</span>
+            </button>
+            <button id="toolBrush" class="tool-tile" title="Freehand brush">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 4l2 2-9 9-4 1 1-4 10-8z"/></svg>
+              <span>Brush</span>
+            </button>
+            <button id="undoBtn" class="tool-tile" title="Undo">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+              <span>Undo</span>
+            </button>
+            <button id="clearBtn" class="tool-tile danger-hover" title="Reset mask">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              <span>Reset</span>
+            </button>
+          </div>
 
-      <div class="status-bar">
-        <span class="status-dot"></span>
-        <span id="statusText">Ready. Add images or press Ctrl+V.</span>
+          <label class="control">
+            <div class="control-head"><span>Brush size</span><output id="brushSizeVal">24</output></div>
+            <input id="brushSize" type="range" min="4" max="90" value="24" />
+          </label>
+
+          <button id="applyAllBtn" class="btn btn-outline full-width" disabled>
+            Sync mask across batch
+          </button>
+        </section>
+
+        <section class="group">
+          <div class="group-title">Restoration Engine</div>
+          <label class="control">
+            <span>Model</span>
+            <select id="methodSelect">
+              <option value="lama" selected>LaMa AI · Best Quality</option>
+              <option value="telea">Telea · Fast OpenCV</option>
+              <option value="ns">Navier-Stokes · Edges</option>
+            </select>
+          </label>
+
+          <label class="control">
+            <div class="control-head"><span>OpenCV radius</span><output id="radiusVal">5</output></div>
+            <input id="radiusInput" type="range" min="1" max="15" value="5" />
+          </label>
+
+          <label class="control">
+            <div class="control-head"><span>Edge expand</span><output id="expandVal">2</output></div>
+            <input id="expandInput" type="range" min="0" max="6" value="2" />
+          </label>
+        </section>
+
+        <section class="group">
+          <div class="group-title">Export</div>
+          <label class="control">
+            <span>Format</span>
+            <select id="outputFormat">
+              <option value="lossless_png" selected>PNG · Lossless</option>
+              <option value="original">Original · Max Quality</option>
+              <option value="jpg">JPEG · 98%</option>
+              <option value="webp">WebP · Lossless</option>
+              <option value="tiff">TIFF · Lossless</option>
+              <option value="bmp">BMP · Raw</option>
+            </select>
+          </label>
+          <button id="previewBtn" class="btn btn-outline full-width" disabled>
+            Preview current frame
+          </button>
+        </section>
       </div>
+
+      <footer class="inspector-footer">
+        <span class="pulse-dot small"></span>
+        <span id="statusText">Ready. Add images or press Ctrl+V.</span>
+      </footer>
     </aside>
 
-    <section class="stage-area">
-      <div id="dropZone" class="stage-box">
-        <div id="emptyState" class="empty-state">
-          <div class="empty-mark">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.6L19.5 11l-5.7 2.4L12 19l-1.8-5.6L4.5 11l5.7-2.4L12 3z"/></svg>
+    <section class="canvas-shell">
+      <div id="dropZone" class="viewport">
+        <div id="emptyState" class="hero-empty">
+          <div class="hero-orb">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+              <path d="M12 2.5l2.1 6.4L20.5 11l-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1L12 2.5z" fill="currentColor"/>
+            </svg>
           </div>
-          <h2>Remove logos &amp; watermarks</h2>
-          <p>Crop-based LaMa AI inpainting at full native resolution. Unmasked pixels stay byte-for-byte untouched.</p>
-          <label class="btn btn-solid btn-lg" for="fileInput">Select images</label>
-          <span class="empty-hint">Drop files here · or press Ctrl+V</span>
+          <h1>Clean images effortlessly</h1>
+          <p>Precision LaMa AI inpainting at native resolution. Every unmasked pixel remains 100% lossless.</p>
+          <div class="hero-cta-row">
+            <label class="btn btn-white btn-lg" for="fileInput">Select images</label>
+          </div>
+          <div class="hero-meta">
+            <span>Drag &amp; drop</span>
+            <span class="dot-sep">·</span>
+            <span><kbd>Ctrl</kbd> <kbd>V</kbd></span>
+            <span class="dot-sep">·</span>
+            <span>100% local</span>
+          </div>
         </div>
 
         <div id="editorWrap" class="editor-wrap hidden">
-          <div class="stage-bar">
-            <span id="currentFileLabel" class="file-meta"></span>
-            <div class="stage-bar-right">
-              <div class="pill-toggle">
-                <button id="tabEdit" class="pill-btn active">Mask</button>
-                <button id="tabResult" class="pill-btn" disabled>Cleaned</button>
+          <div class="floating-hud">
+            <span id="currentFileLabel" class="hud-file"></span>
+            <div class="hud-controls">
+              <div class="hud-segmented">
+                <button id="tabEdit" class="hud-seg active">Mask</button>
+                <button id="tabResult" class="hud-seg" disabled>Cleaned</button>
               </div>
-              <a id="downloadSingleBtn" class="btn btn-emerald btn-sm hidden" download>Download</a>
+              <a id="downloadSingleBtn" class="btn btn-emerald btn-xs hidden" download>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                Download
+              </a>
             </div>
           </div>
-          <div class="canvas-stage">
+          <div class="checker-stage">
             <canvas id="imageCanvas"></canvas>
             <canvas id="maskCanvas"></canvas>
             <img id="resultPreviewImg" class="hidden" alt="Cleaned preview" />
@@ -141,320 +193,362 @@
         </div>
       </div>
 
-      <div id="thumbStrip" class="filmstrip hidden"></div>
+      <div id="thumbStrip" class="dock hidden"></div>
     </section>
   </main>
 
   <!-- ==================== TAB 2: BACKGROUND REMOVER ==================== -->
-  <main id="tab-bg" class="workspace hidden">
-    <aside class="sidebar">
-      <section class="section">
-        <div class="section-label">Model &amp; backdrop</div>
-        <label class="field">
-          <span>AI Model</span>
-          <select id="bgModel">
-            <option value="birefnet" selected>BiRefNet Lite · Best quality</option>
-            <option value="isnet">IS-Net · Ultra-fast (~0.5s)</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>Mode</span>
-          <select id="bgMode">
-            <option value="transparent" selected>Transparent · Alpha PNG</option>
-            <option value="color">Solid color</option>
-          </select>
-        </label>
-        <div id="bgColorGroup" class="hidden">
-          <label class="field">
-            <span>Color</span>
-            <div class="color-row">
-              <input id="bgColorInput" type="color" value="#ffffff" />
-              <div class="swatches">
-                <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
-                <button type="button" class="swatch" data-color="#f4f4f5" style="background:#f4f4f5" title="Studio Gray"></button>
-                <button type="button" class="swatch" data-color="#18181b" style="background:#18181b" title="Charcoal"></button>
-                <button type="button" class="swatch" data-color="#000000" style="background:#000000" title="Black"></button>
-              </div>
-            </div>
+  <main id="tab-bg" class="studio hidden">
+    <aside class="inspector">
+      <div class="inspector-scroll">
+        <section class="group">
+          <div class="group-title">AI Model</div>
+          <label class="control">
+            <span>Segmentation</span>
+            <select id="bgModel">
+              <option value="birefnet" selected>BiRefNet Lite · Best Quality</option>
+              <option value="isnet">IS-Net · Fast (~1s)</option>
+            </select>
           </label>
-        </div>
-        <label class="field">
-          <span>Export format</span>
-          <select id="bgOutputFormat">
-            <option value="png" selected>PNG · Lossless</option>
-            <option value="webp">WEBP · Lossless</option>
-            <option value="jpg">JPG · 98% (Solid BG)</option>
-          </select>
-        </label>
-      </section>
+        </section>
 
-      <section class="section">
-        <div class="section-label">Edge refinement</div>
-        <label class="field">
-          <div class="field-meta"><span>Edge shift</span><strong id="bgEdgeShiftVal">0</strong></div>
-          <input id="bgEdgeShift" type="range" min="-3" max="3" step="1" value="0" />
-        </label>
-        <label class="field">
-          <div class="field-meta"><span>Feather</span><strong id="bgFeatherVal">0.8</strong></div>
-          <input id="bgFeather" type="range" min="0" max="3" step="0.2" value="0.8" />
-        </label>
-        <label class="toggle-row">
-          <input id="bgDecontaminate" type="checkbox" checked />
-          <span>Anti-halo decontamination</span>
-        </label>
-      </section>
+        <section class="group">
+          <div class="group-title">Backdrop</div>
+          <label class="control">
+            <span>Background</span>
+            <select id="bgMode">
+              <option value="transparent" selected>Transparent · Alpha</option>
+              <option value="color">Solid Color</option>
+            </select>
+          </label>
 
-      <section class="section">
-        <button id="bgRunBtn" class="btn btn-solid full-width" disabled>Remove background</button>
-        <a id="bgDownloadZipBtn" class="btn btn-emerald full-width hidden" download="bg_removed_images.zip">Download all ZIP</a>
-        <button id="bgClearBtn" class="btn btn-ghost danger-text full-width" disabled>Clear all</button>
-      </section>
+          <div id="bgColorGroup" class="hidden">
+            <label class="control">
+              <span>Fill color</span>
+              <div class="color-row">
+                <input id="bgColorInput" type="color" value="#ffffff" />
+                <div class="swatches">
+                  <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+                  <button type="button" class="swatch" data-color="#f4f4f5" style="background:#f4f4f5" title="Studio Gray"></button>
+                  <button type="button" class="swatch" data-color="#18181b" style="background:#18181b" title="Graphite"></button>
+                  <button type="button" class="swatch" data-color="#000000" style="background:#000000" title="Black"></button>
+                </div>
+              </div>
+            </label>
+          </div>
 
-      <div class="status-bar">
-        <span class="status-dot"></span>
-        <span id="bgStatusText">Ready. IS-Net 1024px runs locally.</span>
+          <label class="control">
+            <span>Export format</span>
+            <select id="bgOutputFormat">
+              <option value="png" selected>PNG · Lossless</option>
+              <option value="webp">WebP · Lossless</option>
+              <option value="jpg">JPEG · 98%</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="group">
+          <div class="group-title">Edge Refinement</div>
+          <label class="control">
+            <div class="control-head"><span>Edge shift</span><output id="bgEdgeShiftVal">0</output></div>
+            <input id="bgEdgeShift" type="range" min="-3" max="3" step="1" value="0" />
+          </label>
+          <label class="control">
+            <div class="control-head"><span>Feather</span><output id="bgFeatherVal">0.8</output></div>
+            <input id="bgFeather" type="range" min="0" max="3" step="0.2" value="0.8" />
+          </label>
+          <label class="switch-row">
+            <span>Anti-halo decontamination</span>
+            <input id="bgDecontaminate" type="checkbox" checked class="switch-input" />
+            <span class="switch-track"></span>
+          </label>
+        </section>
+
+        <section class="group action-stack">
+          <button id="bgRunBtn" class="btn btn-white full-width" disabled>Remove background</button>
+          <a id="bgDownloadZipBtn" class="btn btn-emerald full-width hidden" download="bg_removed_images.zip">Download all ZIP</a>
+          <button id="bgClearBtn" class="btn btn-quiet danger-hover full-width" disabled>Clear all</button>
+        </section>
       </div>
+
+      <footer class="inspector-footer">
+        <span class="pulse-dot small"></span>
+        <span id="bgStatusText">Ready. BiRefNet &amp; IS-Net run locally.</span>
+      </footer>
     </aside>
 
-    <section class="stage-area">
-      <div class="view-head">
+    <section class="canvas-shell">
+      <div class="view-header">
         <div>
-          <h2>Background Remover</h2>
-          <p>Full-resolution cutouts with anti-halo edge refinement.</p>
+          <h2>Background Studio</h2>
+          <p>High-resolution cutouts with fast edge decontamination.</p>
         </div>
-        <label class="btn btn-ghost bordered" for="bgInput">+ Add images</label>
+        <label class="btn btn-outline" for="bgInput">+ Add images</label>
         <input id="bgInput" type="file" accept="image/*" multiple hidden />
       </div>
 
-      <div id="bgDropZone" class="stage-box">
-        <div id="bgEmpty" class="empty-state">
-          <div class="empty-mark">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.4-3.8 4.2-5.5 7-5.5s5.6 1.7 7 5.5"/></svg>
+      <div id="bgDropZone" class="viewport">
+        <div id="bgEmpty" class="hero-empty">
+          <div class="hero-orb orb-emerald">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.4-3.8 4.2-5.5 7-5.5s5.6 1.7 7 5.5"/></svg>
           </div>
-          <h2>Studio-grade cutouts</h2>
-          <p>Lossless PNG alpha mattes for portraits, sarees, vehicles, and product photography.</p>
-          <label class="btn btn-solid btn-lg" for="bgInput">Select images</label>
-          <span class="empty-hint">Drop files here · or press Ctrl+V</span>
+          <h1>Studio-grade cutouts</h1>
+          <p>Clean transparent mattes for sarees, portraits, vehicles, and products — exported losslessly.</p>
+          <div class="hero-cta-row">
+            <label class="btn btn-white btn-lg" for="bgInput">Select images</label>
+          </div>
+          <div class="hero-meta">
+            <span>BiRefNet Lite</span>
+            <span class="dot-sep">·</span>
+            <span>IS-Net Fast</span>
+            <span class="dot-sep">·</span>
+            <span><kbd>Ctrl</kbd> <kbd>V</kbd></span>
+          </div>
         </div>
 
         <div id="bgEditorWrap" class="editor-wrap hidden">
-          <div class="stage-bar">
-            <span id="bgFileLabel" class="file-meta"></span>
-            <div class="stage-bar-right">
-              <div class="pill-toggle">
-                <button id="bgTabOrig" class="pill-btn active">Original</button>
-                <button id="bgTabResult" class="pill-btn" disabled>Cutout</button>
+          <div class="floating-hud">
+            <span id="bgFileLabel" class="hud-file"></span>
+            <div class="hud-controls">
+              <div class="hud-segmented">
+                <button id="bgTabOrig" class="hud-seg active">Original</button>
+                <button id="bgTabResult" class="hud-seg" disabled>Cutout</button>
               </div>
-              <a id="bgDownloadSingleBtn" class="btn btn-emerald btn-sm hidden" download>Download</a>
+              <a id="bgDownloadSingleBtn" class="btn btn-emerald btn-xs hidden" download>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                Download
+              </a>
             </div>
           </div>
-          <div class="canvas-stage">
+          <div class="checker-stage">
             <img id="bgPreviewImg" alt="Background removal preview" />
           </div>
         </div>
       </div>
 
-      <div id="bgThumbStrip" class="filmstrip hidden"></div>
+      <div id="bgThumbStrip" class="dock hidden"></div>
     </section>
   </main>
 
-  <!-- ==================== TAB 3: IMAGE TOOLS ==================== -->
-  <main id="tab-image" class="workspace hidden">
-    <aside class="sidebar">
-      <section class="section">
-        <div class="section-label">Format &amp; quality</div>
-        <label class="field">
-          <span>Target format</span>
-          <select id="imgTargetFormat">
-            <option value="png">PNG · Lossless</option>
-            <option value="jpg" selected>JPG · JPEG</option>
-            <option value="webp">WEBP · Modern web</option>
-            <option value="pdf">PDF · Combine all</option>
-            <option value="tiff">TIFF · Lossless</option>
-            <option value="bmp">BMP</option>
-            <option value="gif">GIF</option>
-            <option value="ico">ICO · App icon</option>
-          </select>
-        </label>
-        <label class="field">
-          <div class="field-meta"><span>Quality</span><strong id="imgQualityVal">92%</strong></div>
-          <input id="imgQuality" type="range" min="10" max="100" value="92" />
-        </label>
-      </section>
-
-      <section class="section">
-        <div class="section-label">Transform</div>
-        <label class="field">
-          <span>Resize</span>
-          <select id="imgResizeMode">
-            <option value="none" selected>Keep original</option>
-            <option value="percent">Percentage (%)</option>
-            <option value="exact">Exact pixels</option>
-          </select>
-        </label>
-        <label id="imgPctField" class="field hidden">
-          <div class="field-meta"><span>Scale</span><strong id="imgScalePctVal">100%</strong></div>
-          <input id="imgScalePct" type="range" min="10" max="200" value="100" />
-        </label>
-        <div id="imgExactFields" class="two-col hidden">
-          <label class="field"><span>Width</span><input id="imgWidth" type="number" min="1" placeholder="auto" /></label>
-          <label class="field"><span>Height</span><input id="imgHeight" type="number" min="1" placeholder="auto" /></label>
-        </div>
-        <label class="toggle-row hidden" id="imgAspectField">
-          <input id="imgKeepAspect" type="checkbox" checked />
-          <span>Lock aspect ratio</span>
-        </label>
-        <div class="two-col">
-          <label class="field">
-            <span>Rotate</span>
-            <select id="imgRotate">
-              <option value="0" selected>0°</option>
-              <option value="90">90°</option>
-              <option value="180">180°</option>
-              <option value="270">270°</option>
+  <!-- ==================== TAB 3: IMAGE CONVERTER ==================== -->
+  <main id="tab-image" class="studio hidden">
+    <aside class="inspector">
+      <div class="inspector-scroll">
+        <section class="group">
+          <div class="group-title">Output</div>
+          <label class="control">
+            <span>Format</span>
+            <select id="imgTargetFormat">
+              <option value="png">PNG · Lossless</option>
+              <option value="jpg" selected>JPEG</option>
+              <option value="webp">WebP · Modern</option>
+              <option value="pdf">PDF · Combine all</option>
+              <option value="tiff">TIFF · Lossless</option>
+              <option value="bmp">BMP</option>
+              <option value="gif">GIF</option>
+              <option value="ico">ICO · App Icon</option>
             </select>
           </label>
-          <label class="field">
-            <span>Flip</span>
-            <select id="imgFlip">
-              <option value="none" selected>None</option>
-              <option value="h">Horizontal</option>
-              <option value="v">Vertical</option>
+          <label class="control">
+            <div class="control-head"><span>Quality</span><output id="imgQualityVal">92</output></div>
+            <input id="imgQuality" type="range" min="10" max="100" value="92" />
+          </label>
+        </section>
+
+        <section class="group">
+          <div class="group-title">Transform</div>
+          <label class="control">
+            <span>Resize</span>
+            <select id="imgResizeMode">
+              <option value="none" selected>Keep original</option>
+              <option value="percent">Scale (%)</option>
+              <option value="exact">Exact pixels</option>
             </select>
           </label>
-        </div>
-        <label class="toggle-row">
-          <input id="imgGrayscale" type="checkbox" />
-          <span>Grayscale</span>
-        </label>
-      </section>
+          <label id="imgPctField" class="control hidden">
+            <div class="control-head"><span>Scale %</span><output id="imgScalePctVal">100</output></div>
+            <input id="imgScalePct" type="range" min="10" max="200" value="100" />
+          </label>
+          <div id="imgExactFields" class="two-col hidden">
+            <label class="control"><span>Width</span><input id="imgWidth" type="number" min="1" placeholder="auto" /></label>
+            <label class="control"><span>Height</span><input id="imgHeight" type="number" min="1" placeholder="auto" /></label>
+          </div>
+          <label id="imgAspectField" class="switch-row hidden">
+            <span>Lock aspect ratio</span>
+            <input id="imgKeepAspect" type="checkbox" checked class="switch-input" />
+            <span class="switch-track"></span>
+          </label>
+          <div class="two-col">
+            <label class="control">
+              <span>Rotate</span>
+              <select id="imgRotate">
+                <option value="0" selected>0°</option>
+                <option value="90">90°</option>
+                <option value="180">180°</option>
+                <option value="270">270°</option>
+              </select>
+            </label>
+            <label class="control">
+              <span>Flip</span>
+              <select id="imgFlip">
+                <option value="none" selected>None</option>
+                <option value="h">Horizontal</option>
+                <option value="v">Vertical</option>
+              </select>
+            </label>
+          </div>
+          <label class="switch-row">
+            <span>Grayscale</span>
+            <input id="imgGrayscale" type="checkbox" class="switch-input" />
+            <span class="switch-track"></span>
+          </label>
+        </section>
 
-      <section class="section">
-        <button id="imgRunBtn" class="btn btn-solid full-width" disabled>Convert images</button>
-        <a id="imgDownloadBtn" class="btn btn-emerald full-width hidden" download>Download</a>
-        <button id="imgClearBtn" class="btn btn-ghost danger-text full-width" disabled>Clear all</button>
-      </section>
-
-      <div class="status-bar">
-        <span class="status-dot"></span>
-        <span id="imgStatusText">Ready. Add images to convert or compress.</span>
+        <section class="group action-stack">
+          <button id="imgRunBtn" class="btn btn-white full-width" disabled>Convert images</button>
+          <a id="imgDownloadBtn" class="btn btn-emerald full-width hidden" download>Download</a>
+          <button id="imgClearBtn" class="btn btn-quiet danger-hover full-width" disabled>Clear all</button>
+        </section>
       </div>
+
+      <footer class="inspector-footer">
+        <span class="pulse-dot small"></span>
+        <span id="imgStatusText">Ready. Add images to convert.</span>
+      </footer>
     </aside>
 
-    <section class="stage-area">
-      <div class="view-head">
+    <section class="canvas-shell">
+      <div class="view-header">
         <div>
           <h2>Image Converter</h2>
-          <p>Batch convert formats, resize, compress, rotate, or merge into PDF.</p>
+          <p>Batch convert formats, resize, compress, rotate, or combine into PDF.</p>
         </div>
-        <label class="btn btn-ghost bordered" for="imgToolInput">+ Add images</label>
+        <label class="btn btn-outline" for="imgToolInput">+ Add images</label>
         <input id="imgToolInput" type="file" accept="image/*" multiple hidden />
       </div>
 
-      <div id="imgDropZone" class="stage-box scroll-box">
-        <div id="imgEmpty" class="empty-state">
-          <div class="empty-mark">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      <div id="imgDropZone" class="viewport scrollable">
+        <div id="imgEmpty" class="hero-empty">
+          <div class="hero-orb orb-blue">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
           </div>
-          <h2>Convert &amp; optimize images</h2>
-          <p>PNG, JPG, WEBP, TIFF, BMP, GIF, ICO, or combine multiple images into one PDF.</p>
-          <label class="btn btn-solid btn-lg" for="imgToolInput">Select images</label>
-          <span class="empty-hint">Drop files here · or press Ctrl+V</span>
+          <h1>Convert &amp; optimize</h1>
+          <p>PNG, JPEG, WebP, TIFF, BMP, GIF, ICO, or merge multiple images into one PDF.</p>
+          <div class="hero-cta-row">
+            <label class="btn btn-white btn-lg" for="imgToolInput">Select images</label>
+          </div>
+          <div class="hero-meta">
+            <span>Batch ZIP</span>
+            <span class="dot-sep">·</span>
+            <span><kbd>Ctrl</kbd> <kbd>V</kbd></span>
+            <span class="dot-sep">·</span>
+            <span>100% local</span>
+          </div>
         </div>
-        <div id="imgFileList" class="file-grid hidden"></div>
+        <div id="imgFileList" class="media-grid hidden"></div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== TAB 4: PDF TOOLS ==================== -->
-  <main id="tab-pdf" class="workspace hidden">
-    <aside class="sidebar">
-      <section class="section">
-        <div class="section-label">Operation</div>
-        <label class="field">
-          <span>Tool</span>
-          <select id="pdfAction">
-            <option value="merge" selected>Merge PDFs</option>
-            <option value="split">Split into pages (ZIP)</option>
-            <option value="extract">Extract pages</option>
-            <option value="remove">Remove pages</option>
-            <option value="pdf_to_images">PDF to images (ZIP)</option>
-            <option value="rotate">Rotate pages</option>
-            <option value="compress">Compress PDF</option>
-            <option value="protect">Protect (AES-256)</option>
-            <option value="unlock">Unlock PDF</option>
-          </select>
-        </label>
-        <label id="pdfPagesField" class="field hidden">
-          <span>Pages (e.g. 1-3, 5)</span>
-          <input id="pdfPagesInput" type="text" placeholder="1-3, 5" />
-        </label>
-        <label id="pdfRotateField" class="field hidden">
-          <span>Angle</span>
-          <select id="pdfRotateSelect">
-            <option value="90" selected>90° CW</option>
-            <option value="180">180°</option>
-            <option value="270">270° CW</option>
-          </select>
-        </label>
-        <div id="pdfToImgFields" class="two-col hidden">
-          <label class="field">
-            <span>Format</span>
-            <select id="pdfImgFormat">
-              <option value="png" selected>PNG</option>
-              <option value="jpg">JPG</option>
-              <option value="webp">WEBP</option>
+  <!-- ==================== TAB 4: PDF STUDIO ==================== -->
+  <main id="tab-pdf" class="studio hidden">
+    <aside class="inspector">
+      <div class="inspector-scroll">
+        <section class="group">
+          <div class="group-title">Operation</div>
+          <label class="control">
+            <span>PDF action</span>
+            <select id="pdfAction">
+              <option value="merge" selected>Merge PDFs</option>
+              <option value="split">Split into pages (ZIP)</option>
+              <option value="extract">Extract pages</option>
+              <option value="remove">Remove pages</option>
+              <option value="pdf_to_images">PDF to images (ZIP)</option>
+              <option value="rotate">Rotate pages</option>
+              <option value="compress">Compress PDF</option>
+              <option value="protect">Protect (AES-256)</option>
+              <option value="unlock">Unlock PDF</option>
             </select>
           </label>
-          <label class="field">
-            <span>DPI</span>
-            <select id="pdfImgDpi">
-              <option value="100">100</option>
-              <option value="150" selected>150</option>
-              <option value="200">200</option>
-              <option value="300">300</option>
+          <label id="pdfPagesField" class="control hidden">
+            <span>Pages (e.g. 1-3, 5)</span>
+            <input id="pdfPagesInput" type="text" placeholder="1-3, 5" />
+          </label>
+          <label id="pdfRotateField" class="control hidden">
+            <span>Rotation</span>
+            <select id="pdfRotateSelect">
+              <option value="90" selected>90° CW</option>
+              <option value="180">180°</option>
+              <option value="270">270° CW</option>
             </select>
           </label>
-        </div>
-        <label id="pdfPassField" class="field hidden">
-          <span>Password</span>
-          <input id="pdfPasswordInput" type="password" placeholder="Enter password" />
-        </label>
-      </section>
+          <div id="pdfToImgFields" class="two-col hidden">
+            <label class="control">
+              <span>Format</span>
+              <select id="pdfImgFormat">
+                <option value="png" selected>PNG</option>
+                <option value="jpg">JPG</option>
+                <option value="webp">WEBP</option>
+              </select>
+            </label>
+            <label class="control">
+              <span>DPI</span>
+              <select id="pdfImgDpi">
+                <option value="100">100</option>
+                <option value="150" selected>150</option>
+                <option value="200">200</option>
+                <option value="300">300</option>
+              </select>
+            </label>
+          </div>
+          <label id="pdfPassField" class="control hidden">
+            <span>Password</span>
+            <input id="pdfPasswordInput" type="password" placeholder="Enter password" />
+          </label>
+        </section>
 
-      <section class="section">
-        <button id="pdfRunBtn" class="btn btn-solid full-width" disabled>Run tool</button>
-        <a id="pdfDownloadBtn" class="btn btn-emerald full-width hidden" download>Download</a>
-        <button id="pdfClearBtn" class="btn btn-ghost danger-text full-width" disabled>Clear all</button>
-      </section>
-
-      <div class="status-bar">
-        <span class="status-dot"></span>
-        <span id="pdfStatusText">Ready. Add PDF file(s).</span>
+        <section class="group action-stack">
+          <button id="pdfRunBtn" class="btn btn-white full-width" disabled>Run PDF tool</button>
+          <a id="pdfDownloadBtn" class="btn btn-emerald full-width hidden" download>Download</a>
+          <button id="pdfClearBtn" class="btn btn-quiet danger-hover full-width" disabled>Clear all</button>
+        </section>
       </div>
+
+      <footer class="inspector-footer">
+        <span class="pulse-dot small"></span>
+        <span id="pdfStatusText">Ready. Add PDF file(s).</span>
+      </footer>
     </aside>
 
-    <section class="stage-area">
-      <div class="view-head">
+    <section class="canvas-shell">
+      <div class="view-header">
         <div>
           <h2>PDF Studio</h2>
-          <p>Merge, split, extract, compress, rotate, lock, unlock, or export PDF pages locally.</p>
+          <p>Merge, split, extract, compress, rotate, lock, unlock, or export PDF pages offline.</p>
         </div>
-        <label class="btn btn-ghost bordered" for="pdfInput">+ Add PDFs</label>
+        <label class="btn btn-outline" for="pdfInput">+ Add PDFs</label>
         <input id="pdfInput" type="file" accept="application/pdf,.pdf" multiple hidden />
       </div>
 
-      <div id="pdfDropZone" class="stage-box scroll-box">
-        <div id="pdfEmpty" class="empty-state">
-          <div class="empty-mark">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+      <div id="pdfDropZone" class="viewport scrollable">
+        <div id="pdfEmpty" class="hero-empty">
+          <div class="hero-orb orb-amber">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
           </div>
-          <h2>Offline PDF tools</h2>
-          <p>Zero uploads. Reorder PDFs with ↑ / ↓ before merging into a single document.</p>
-          <label class="btn btn-solid btn-lg" for="pdfInput">Select PDFs</label>
-          <span class="empty-hint">Drop PDF files here</span>
+          <h1>Private PDF workspace</h1>
+          <p>Everything processes directly on your CPU. Use ↑ / ↓ to reorder documents before merging.</p>
+          <div class="hero-cta-row">
+            <label class="btn btn-white btn-lg" for="pdfInput">Select PDFs</label>
+          </div>
+          <div class="hero-meta">
+            <span>Merge &amp; Split</span>
+            <span class="dot-sep">·</span>
+            <span>AES-256 Lock</span>
+            <span class="dot-sep">·</span>
+            <span>Zero uploads</span>
+          </div>
         </div>
-        <div id="pdfFileList" class="pdf-list hidden"></div>
+        <div id="pdfFileList" class="pdf-stack hidden"></div>
       </div>
     </section>
   </main>

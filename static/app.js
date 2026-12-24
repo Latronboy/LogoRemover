@@ -852,6 +852,19 @@ bgEls.runBtn.onclick = async () => {
   }
 };
 
+// ==================== SLIDER FILL PROGRESS ====================
+function updateSliderFill(el) {
+  const min = Number(el.min || 0);
+  const max = Number(el.max || 100);
+  const val = Number(el.value || 0);
+  const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+  el.style.setProperty("--pct", `${pct}%`);
+}
+document.querySelectorAll('input[type="range"]').forEach((r) => {
+  updateSliderFill(r);
+  r.addEventListener("input", () => updateSliderFill(r));
+});
+
 // ==================== TAB 3: IMAGE TOOLS ====================
 const imgState = { items: [] };
 const imgEls = {
