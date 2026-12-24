@@ -644,6 +644,7 @@ const bgEls = {
   dlZip: document.getElementById("bgDownloadZipBtn"),
   runBtn: document.getElementById("bgRunBtn"),
   clearBtn: document.getElementById("bgClearBtn"),
+  model: document.getElementById("bgModel"),
   mode: document.getElementById("bgMode"),
   colorGroup: document.getElementById("bgColorGroup"),
   colorInput: document.getElementById("bgColorInput"),
@@ -817,6 +818,7 @@ bgEls.runBtn.onclick = async () => {
       body: JSON.stringify({
         items: bgState.items.map((it) => ({ id: it.id, name: it.name, imageData: it.imageData })),
         options: {
+          model: bgEls.model.value,
           bgMode: bgEls.mode.value,
           bgColor: bgEls.colorInput.value,
           outputFormat: bgEls.format.value,

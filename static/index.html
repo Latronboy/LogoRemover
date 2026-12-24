@@ -149,7 +149,14 @@
   <main id="tab-bg" class="workspace hidden">
     <aside class="sidebar">
       <section class="section">
-        <div class="section-label">Backdrop</div>
+        <div class="section-label">Model &amp; backdrop</div>
+        <label class="field">
+          <span>AI Model</span>
+          <select id="bgModel">
+            <option value="birefnet" selected>BiRefNet Lite · Best quality</option>
+            <option value="isnet">IS-Net · Ultra-fast (~0.5s)</option>
+          </select>
+        </label>
         <label class="field">
           <span>Mode</span>
           <select id="bgMode">

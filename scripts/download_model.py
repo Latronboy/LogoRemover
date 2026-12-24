@@ -14,8 +14,14 @@ MODELS = [
     },
     {
         "filename": "isnet-general-use.onnx",
-        "label": "IS-Net General Background Remover (~170 MB)",
+        "label": "IS-Net General Background Remover (~170 MB, ultra-fast)",
         "url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx",
+        "min_bytes": 100_000_000,
+    },
+    {
+        "filename": "birefnet-lite.onnx",
+        "label": "BiRefNet Lite Background Remover (~214 MB, best quality)",
+        "url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx",
         "min_bytes": 100_000_000,
     },
 ]
